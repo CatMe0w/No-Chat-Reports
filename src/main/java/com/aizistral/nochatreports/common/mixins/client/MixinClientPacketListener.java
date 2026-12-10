@@ -10,7 +10,6 @@ import com.aizistral.nochatreports.common.core.ServerSafetyState;
 
 import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.network.chat.SignableCommand;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundChatCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundChatCommandSignedPacket;
@@ -32,7 +31,7 @@ public abstract class MixinClientPacketListener {
 			if (packet instanceof ServerboundChatPacket || packet instanceof ServerboundChatCommandSignedPacket) {
 				ServerSafetyState.updateCurrent(ServerSafetyLevel.UNINTRUSIVE); // asume unintrusive until further notice
 			} else if (packet instanceof ServerboundChatCommandPacket command) {
-				if (!SignableCommand.of(accessor.getCommands().parse(command.command(), accessor.getClientSuggestionProvider())).arguments().isEmpty()) {
+				if (!((ClientPacketListener) self).commandSuggestions().parse(command.command(), accessor.getClientSuggestionProvider()).signables().arguments().isEmpty()) {
 					ServerSafetyState.updateCurrent(ServerSafetyLevel.UNINTRUSIVE);
 				}
 			}
